@@ -34,6 +34,7 @@ whatever R the single image happened to have.
        |  /idep/ /go/  -> 127.0.0.1:8080/app/<id>/
        |  /idep73/ ... -> 127.0.0.1:8080/app/<id>/
        |  /geofind/    -> 127.0.0.1:8000/   (geofind, a separate service; below)
+       |  /geo/        -> 127.0.0.1:8501/   (separate service, prefix stripped)
        |  anything else with no matching file -> 127.0.0.1:8080
        v
 :8080 ShinyProxy   JAR on the host, loopback only, config in application.yml,
@@ -57,6 +58,14 @@ no restart: validate with `nginx -t` as `start` does, then
 `docker exec sp-nginx nginx -s reload`. Its own operations (data, index,
 updating) are in `~/geofind/docs/DEPLOY.md`, "Behind an existing reverse
 proxy".
+
+`/geo/` works the same way: a service on 127.0.0.1:8501, prefix stripped.
+
+nginx.conf is a single-file bind mount, so an editor that replaces the file
+(rather than rewriting it in place) leaves the container on the old copy and
+`nginx -s reload` silently changes nothing. If the new route 404s after a
+reload, check `docker exec sp-nginx grep geo /etc/nginx/nginx.conf`, and
+`docker restart sp-nginx` to re-bind (sub-second).
 
 ## Operating it
 
